@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Shared.Utility/Shared.Utility.csproj" />
+  </Folder>
+</Solution>

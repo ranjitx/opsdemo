@@ -1,0 +1,54 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+env:
+  NUGET_USER: ${{ github.repository_owner }}
+  NUGET_PAT: ${{ secrets.NUGET_PAT }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build OpsDemo.sln -c Release
+      - run: docker run --rm -v "$PWD/opa:/p:ro" openpolicyagent/opa:1.23.3-static test /p
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install && npm run build
+        working-directory: web
+  images:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and push images
+        env:
+          ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+          ACR_USERNAME: ${{ secrets.ACR_USERNAME }}
+          ACR_PASSWORD: ${{ secrets.ACR_PASSWORD }}
+          GH_TOKEN_VALUE: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if [ -n "$ACR_LOGIN_SERVER" ]; then
+            REG=$ACR_LOGIN_SERVER
+            echo "$ACR_PASSWORD" | docker login $REG -u "$ACR_USERNAME" --password-stdin
+          else
+            REG=ghcr.io/${GITHUB_REPOSITORY,,}
+            echo "$GH_TOKEN_VALUE" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          fi
+          docker build -t $REG/opa-service:v3 opa
+          docker push $REG/opa-service:v3
+          for pair in ApiGateway:api-gateway IdentityService:identity-service OrdersApi:microservice-a InventoryApi:microservice-b; do
+            PROJ=${pair%:*}; IMG=${pair#*:}
+            DOCKER_BUILDKIT=1 docker build -f src/$PROJ/Dockerfile --build-arg NUGET_USER="$NUGET_USER" \
+              --secret id=nuget_pat,env=NUGET_PAT -t $REG/$IMG:v3 .
+            docker push $REG/$IMG:v3
+          done

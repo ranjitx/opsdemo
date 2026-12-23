@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.*" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseNuGet)' != 'true'">
+    <ProjectReference Include="../Shared.Utility/Shared.Utility.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseNuGet)' == 'true'">
+    <PackageReference Include="Shared.Utility" Version="2.0.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- false: use the local library project. true: use the published NuGet package. -->
+    <UseNuGet>false</UseNuGet>
+  </PropertyGroup>
+</Project>

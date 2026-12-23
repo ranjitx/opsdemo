@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Yarp.ReverseProxy" Version="2.3.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseNuGet)' != 'true'">
+    <ProjectReference Include="../Shared.Utility/Shared.Utility.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseNuGet)' == 'true'">
+    <PackageReference Include="Shared.Utility" Version="2.0.0" />
+  </ItemGroup>
+</Project>
